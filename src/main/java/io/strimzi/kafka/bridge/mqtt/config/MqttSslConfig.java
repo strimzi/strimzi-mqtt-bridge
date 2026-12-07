@@ -156,7 +156,7 @@ public class MqttSslConfig extends AbstractConfig {
      * @return the enabled named groups, or {@code null} to use the JDK defaults
      */
     public List<String> getNamedGroups() {
-        String namedGroups = (String) this.config.getOrDefault(MQTT_SSL_NAMED_GROUPS, null);
+        String namedGroups = (String) this.config.get(MQTT_SSL_NAMED_GROUPS);
         if (namedGroups != null) {
             return Arrays.stream(namedGroups.split(",")).toList();
         } else {
