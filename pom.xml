@@ -61,7 +61,7 @@
         <spotbugs.version>4.10.5</spotbugs.version>
 
         <!-- Runtime dependencies -->
-        <netty.version>4.2.19.Final</netty.version>
+        <netty.version>4.2.22.Final</netty.version>
         <log4j.version>2.25.5</log4j.version>
         <jackson.version>2.22.3</jackson.version>
         <jackson.annotations.version>2.22</jackson.annotations.version>
