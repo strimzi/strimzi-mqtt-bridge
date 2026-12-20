@@ -4,9 +4,9 @@
  */
 package io.strimzi.kafka.bridge.mqtt.mapper;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -23,11 +23,11 @@ public final class MappingRulesLoader {
      *
      * @param mapperRuleFilePath the path of the mapper rule file
      * @return the list of loaded mapping rules
-     * @throws IOException if the rules file cannot be read or parsed
+     * @throws JacksonException if the rules file cannot be read or parsed
      * @see MqttKafkaMapper
      */
-    public static List<MappingRule> loadRules(String mapperRuleFilePath) throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
+    public static List<MappingRule> loadRules(String mapperRuleFilePath) throws JacksonException {
+        JsonMapper mapper = new JsonMapper();
 
         // deserialize the JSON array to a list of MappingRule objects
         return mapper.readValue(Path.of(mapperRuleFilePath).toFile(), mapper.getTypeFactory().constructCollectionType(List.class, MappingRule.class));
