@@ -5,6 +5,7 @@
 package io.strimzi.kafka.bridge.mqtt.mapper;
 
 import org.junit.jupiter.api.Test;
+import tools.jackson.core.JacksonException;
 
 import java.util.List;
 import java.util.Objects;
@@ -41,6 +42,6 @@ public class MappingRulesLoaderTest {
      */
     @Test
     public void testLoadRulesFromMissingFileThrows() {
-        assertThrows(java.io.IOException.class, () -> MappingRulesLoader.loadRules("/this/path/does-not-exist.json"));
+        assertThrows(JacksonException.class, () -> MappingRulesLoader.loadRules("/this/path/does-not-exist.json"));
     }
 }

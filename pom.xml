@@ -63,8 +63,8 @@
         <!-- Runtime dependencies -->
         <netty.version>4.2.22.Final</netty.version>
         <log4j.version>2.25.5</log4j.version>
-        <jackson.version>2.22.3</jackson.version>
-        <jackson.annotations.version>2.22</jackson.annotations.version>
+        <fasterxml.jackson-annotations.version>2.23</fasterxml.jackson-annotations.version>
+        <jackson3-core.version>3.3.1</jackson3-core.version>
         <commons-cli.version>1.5.0</commons-cli.version>
         <kafka.version>4.4.0</kafka.version>
         <jetty.version>9.4.56.v20240826</jetty.version>
@@ -111,12 +111,17 @@
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-annotations</artifactId>
-            <version>${jackson.annotations.version}</version>
+            <version>${fasterxml.jackson-annotations.version}</version>
         </dependency>
         <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
+            <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
-            <version>${jackson.version}</version>
+            <version>${jackson3-core.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-core</artifactId>
+            <version>${jackson3-core.version}</version>
         </dependency>
         <dependency>
             <groupId>commons-cli</groupId>
