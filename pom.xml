@@ -67,7 +67,7 @@
         <jackson3-core.version>3.3.1</jackson3-core.version>
         <commons-cli.version>1.5.0</commons-cli.version>
         <kafka.version>4.4.0</kafka.version>
-        <jetty.version>9.4.56.v20240826</jetty.version>
+        <jetty.version>12.0.39</jetty.version>
 
         <!-- Test only dependencies -->
         <junit.version>6.0.0</junit.version>

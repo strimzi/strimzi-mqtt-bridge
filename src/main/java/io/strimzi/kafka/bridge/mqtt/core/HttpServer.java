@@ -4,16 +4,16 @@
  */
 package io.strimzi.kafka.bridge.mqtt.core;
 
-import org.eclipse.jetty.server.Request;
-import org.eclipse.jetty.server.Server;
-import org.eclipse.jetty.server.handler.AbstractHandler;
-import org.eclipse.jetty.server.handler.ContextHandler;
-import org.eclipse.jetty.server.handler.ContextHandlerCollection;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import org.eclipse.jetty.http.HttpStatus;
+import org.eclipse.jetty.server.Handler;
+import org.eclipse.jetty.server.Request;
+import org.eclipse.jetty.server.Response;
+import org.eclipse.jetty.server.Server;
+import org.eclipse.jetty.server.handler.ContextHandler;
+import org.eclipse.jetty.server.handler.ContextHandlerCollection;
+import org.eclipse.jetty.util.Callback;
 
 /**
  * Jetty based HTTP server used for health checks
@@ -39,15 +39,17 @@ public class HttpServer {
 
         this.server = new Server(HTTP_PORT);
 
-        ContextHandler readinessContext = new ContextHandler("/ready");
-        readinessContext.setHandler(new ReadyHandler());
-        readinessContext.setAllowNullPathInfo(true);
+        server.setHandler(new ContextHandlerCollection(
+                contextHandler("/ready", new ReadyHandler()),
+                contextHandler("/healthy", new HealthyHandler())));
+    }
 
-        ContextHandler livenessContext = new ContextHandler("/healthy");
-        livenessContext.setHandler(new HealthyHandler());
-        livenessContext.setAllowNullPathInfo(true);
-
-        server.setHandler(new ContextHandlerCollection(readinessContext, livenessContext));
+    private static ContextHandler contextHandler(String path, Handler handler) {
+        ContextHandler contextHandler = new ContextHandler();
+        contextHandler.setContextPath(path);
+        contextHandler.setHandler(handler);
+        contextHandler.setAllowNullPathInContext(true);
+        return contextHandler;
     }
 
     /**
@@ -77,34 +79,36 @@ public class HttpServer {
     /**
      * Handler responsible for the liveness check
      */
-    class HealthyHandler extends AbstractHandler {
+    class HealthyHandler extends Handler.Abstract {
 
         @Override
-        public void handle(String target, Request baseRequest, HttpServletRequest request, HttpServletResponse response) {
+        public boolean handle(Request request, Response response, Callback callback) {
             if (liveness.isAlive()) {
-                response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+                response.setStatus(HttpStatus.NO_CONTENT_204);
             } else {
-                response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR_500);
             }
             LOGGER.debug("Responding {} to GET /healthy", response.getStatus());
-            baseRequest.setHandled(true);
+            callback.succeeded();
+            return true;
         }
     }
 
     /**
      * Handler responsible for the readiness check
      */
-    class ReadyHandler extends AbstractHandler {
+    class ReadyHandler extends Handler.Abstract {
 
         @Override
-        public void handle(String target, Request baseRequest, HttpServletRequest request, HttpServletResponse response) {
+        public boolean handle(Request request, Response response, Callback callback) {
             if (readiness.isReady()) {
-                response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+                response.setStatus(HttpStatus.NO_CONTENT_204);
             } else {
-                response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR_500);
             }
             LOGGER.debug("Responding {} to GET /ready", response.getStatus());
-            baseRequest.setHandled(true);
+            callback.succeeded();
+            return true;
         }
     }
 }
